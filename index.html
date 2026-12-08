@@ -93,6 +93,26 @@ td.rec{font-family:var(--f-display);font-weight:800;font-size:1.25rem}
 .weeks .po-btn{font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-color:var(--red);color:var(--red)}
 .weeks .po-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#F5EEDC}
 .weeks button:not(.po-btn) + .po-btn{margin-left:8px}
+.bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;align-items:center}
+.br-h{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:.85rem;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.br-h small{font-weight:600;opacity:.8;margin-left:6px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.bk{--dc:var(--blue);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 0 6px}
+.bk.humpas{--dc:var(--red)}
+.bk.final{--dc:var(--ink);border:2px solid var(--ink)}
+.bk .tag{font-family:var(--f-label);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.75rem;color:var(--dc);padding:6px 14px 2px}
+.bk .tag span{color:var(--muted);font-weight:600}
+.bk hr{border:0;border-top:1px dashed var(--line);margin:0 14px}
+.side .sd{font-family:var(--f-label);font-weight:700;color:var(--dc,var(--muted));width:1.6em;flex:none}
+.side.ph .nm{color:var(--muted);font-weight:500}
+.bk.bye .nm::after{content:"Bye";margin-left:8px;font-family:var(--f-label);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dc);border:1px solid var(--dc);padding:0 6px;border-radius:4px;vertical-align:2px}
+.champ{margin:6px 14px 4px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--f-display);font-weight:800;font-size:1.25rem;text-transform:uppercase}
+.c1{grid-column:1}.c2{grid-column:2}.c3{grid-column:3;grid-row:2 / span 2}.r2{grid-row:2}.r3{grid-row:3}
+@media (max-width:720px){
+  .bracket{grid-template-columns:minmax(0,1fr)}
+  .br-h{display:none}
+  .c1,.c2,.c3,.r2,.r3{grid-column:auto;grid-row:auto}
+}
 .game.tbd .nm{color:var(--muted);font-weight:500;letter-spacing:.04em}
 .weeks button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .slate-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
@@ -172,7 +192,7 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
 
 <nav class="jump" aria-label="Sections">
   <div class="wrap">
-    <a href="#standings">Standings</a><a href="#points">Total Points</a><a href="#schedule">Schedule</a><a href="#payouts">Payouts</a><a href="#keepers">Keepers</a>
+    <a href="#standings">Standings</a><a href="#bracket">Playoffs</a><a href="#points">Total Points</a><a href="#schedule">Schedule</a><a href="#payouts">Payouts</a><a href="#keepers">Keepers</a>
   </div>
 </nav>
 
@@ -181,7 +201,13 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
     <section id="standings">
       <div class="sec-head"><h2>Standings</h2><span class="label" id="updated"></span></div>
       <div class="divs" id="divs"></div>
-      <p class="note">Top 3 in each division make the playoffs. Squares show results from Week 1 onward.</p>
+      <p class="note">Top 3 in each division make the playoffs, and 1st place gets a Round 1 bye. Squares show results from Week 1 onward.</p>
+    </section>
+
+    <section id="bracket">
+      <div class="sec-head"><h2>Playoff Bracket</h2><span class="label" id="brStatus"></span></div>
+      <div class="bracket" id="brGrid"></div>
+      <p class="note" id="brNote"></p>
     </section>
 
     <section id="points">
@@ -251,7 +277,8 @@ const LEAGUE = {
     { week:13, games:[["Witness GOATness","Motley Crew","Witness GOATness",191.16,170.52],["Jeff's Team","Wack Pack","Jeff's Team",179.70,113.82],["CubHater","UB","UB",139.98,204.88],["One Tua","Let's Ride","Let's Ride",159.65,174.96],["Jerry's Kidz","Coiffed Master","Jerry's Kidz",145.47,118.93]] },
     { week:14, games:[["Witness GOATness","Jeff's Team"],["Jerry's Kidz","Motley Crew"],["Let's Ride","Coiffed Master"],["UB","One Tua"],["CubHater","Wack Pack"]] }
   ],
-  // Playoffs: add games like the weekly schedule. Empty games = TBD.
+  // Playoffs: matchups fill in from the standings. Add results as
+  // ["Team A","Team B","Winner",scoreA,scoreB] in that week's games.
   playoffs: [
     { week:15, round:"Round 1", short:"Rd 1", bonus:{ title:"Most TDs (Starters Only)", prize:50, winner:null }, games:[] },
     { week:16, round:"Round 2", short:"Rd 2", games:[] },
@@ -296,9 +323,10 @@ $("updated").textContent = "Updated " + LEAGUE.updated;
 
 
 // standings
+const sortDiv = teams => teams.map((t,i) => ({t,i})).sort((x,y) =>
+  (rec[y.t].w - rec[x.t].w) || (rec[x.t].l - rec[y.t].l) || (rec[y.t].pf - rec[x.t].pf) || (x.i - y.i)).map(x => x.t);
 $("divs").innerHTML = Object.entries(LEAGUE.divisions).map(([name, teams]) => {
-  const sorted = teams.map((t,i) => ({t,i})).sort((x,y) =>
-    (rec[y.t].w - rec[x.t].w) || (rec[x.t].l - rec[y.t].l) || (rec[y.t].pf - rec[x.t].pf) || (x.i - y.i)).map(x => x.t);
+  const sorted = sortDiv(teams);
   const top = rec[sorted[0]];
   const rows = sorted.map((t,i) => {
     const r = rec[t];
@@ -332,25 +360,70 @@ $("divs").innerHTML = Object.entries(LEAGUE.divisions).map(([name, teams]) => {
     <td class="num hide-sm">${i===0?'–':(tp[order[0]]-tp[t]).toFixed(2)}</td></tr>`).join('');
 })();
 
+// playoff bracket
+const regDone = LEAGUE.weeks.every(w => w.games.every(g => g[2]));
+const seeds = {}, seedOf = {}, divOf = {};
+Object.entries(LEAGUE.divisions).forEach(([d, teams]) => {
+  seeds[d] = sortDiv(teams).slice(0,3);
+  seeds[d].forEach((t,i) => { seedOf[t] = i+1; divOf[t] = d; });
+});
+function poGame(week, a, b){
+  const p = LEAGUE.playoffs.find(p => p.week === week);
+  const g = a && b && (p.games || []).find(g => (g[0]===a && g[1]===b) || (g[0]===b && g[1]===a));
+  if (!g) return { a, b, win:null, sa:null, sb:null };
+  return g[0]===a ? { a, b, win:g[2]||null, sa:g[3], sb:g[4] } : { a, b, win:g[2]||null, sa:g[4], sb:g[3] };
+}
+const BR = {};
+Object.keys(seeds).forEach(d => {
+  const [s1, s2, s3] = seeds[d];
+  const r1 = { ...poGame(15, s2, s3), div:d, round:"Round 1" };
+  const r2 = { ...poGame(16, s1, r1.win), div:d, round:"Round 2", phB:"Winner of #2 vs #3" };
+  BR[d] = { bye:s1, r1, r2 };
+});
+const [dA, dB] = Object.keys(seeds);
+const fin = { ...poGame(17, BR[dA].r2.win, BR[dB].r2.win), div:"final", round:"Championship",
+  phA:`${dA} champion`, phB:`${dB} champion` };
+const roundGames = { 15:[BR[dA].r1, BR[dB].r1], 16:[BR[dA].r2, BR[dB].r2], 17:[fin] };
+
+function brSide(t, g, sc, ph){
+  if (!t) return `<div class="side ph"><span class="sd"></span><span class="nm">${esc(ph || "TBD")}</span></div>`;
+  const cls = g.win ? (g.win === t ? "won" : "lost") : "";
+  return `<div class="side ${cls}"><span class="sd">${seedOf[t] ? '#'+seedOf[t] : ''}</span><span class="nm">${esc(t)}</span>${sc!=null?`<span class="sc">${(+sc).toFixed(1)}</span>`:`<span class="rc">${recStr(t)}</span>`}</div>`;
+}
+function brCard(g, extra=""){
+  const cls = g.div === "final" ? "final" : g.div.toLowerCase();
+  const wk = {"Round 1":15,"Round 2":16,"Championship":17}[g.round];
+  const tag = g.div === "final" ? `Championship <span>· Wk ${wk}</span>` : `${esc(g.div)} · ${g.round} <span>· Wk ${wk}</span>`;
+  return `<div class="bk ${cls}"><div class="tag">${tag}</div>${brSide(g.a, g, g.sa, g.phA)}<hr>${brSide(g.b, g, g.sb, g.phB)}${extra}</div>`;
+}
+const byeCard = d => `<div class="bk ${d.toLowerCase()} bye"><div class="tag">${esc(d)} · Round 1 <span>· Wk 15</span></div>${brSide(BR[d].bye, {}, null)}</div>`;
+$("brStatus").textContent = regDone ? "Seeds set" : "Projected · seeds lock after Week 14";
+$("brGrid").innerHTML =
+  `<div class="br-h c1">Round 1<small>Wk 15</small></div><div class="br-h c2">Round 2<small>Wk 16</small></div><div class="br-h c3" style="grid-row:1">Championship<small>Wk 17</small></div>` +
+  [dA, dB].map((d,i) => `<div class="stack c1 r${i+2}">${byeCard(d)}${brCard(BR[d].r1)}</div><div class="c2 r${i+2}">${brCard(BR[d].r2)}</div>`).join('') +
+  `<div class="c3">${brCard(fin, fin.win ? `<div class="champ">${esc(fin.win)} wins it all</div>` : '')}</div>`;
+$("brNote").textContent = "1st place in each division gets a bye. #2 plays #3 in Round 1, the winner plays #1 in Round 2, and the two division champions meet in the Championship.";
+
 // schedule
 function showWeek(n){
   const po = LEAGUE.playoffs.find(p => p.week === n);
   const wk = po || LEAGUE.weeks.find(w => w.week === n);
   [...$("weeks").children].forEach(b => b.setAttribute("aria-pressed", +b.dataset.w === n));
-  const tbd = po && !wk.games.length;
-  const done = wk.games.length && wk.games.every(g => g[2]);
-  const started = wk.games.some(g => g[2]);
+  const pg = po ? roundGames[n] : null;
+  const tbd = false;
+  const done = po ? pg.every(g => g.win) : wk.games.length && wk.games.every(g => g[2]);
+  const started = po ? pg.some(g => g.win) : wk.games.some(g => g[2]);
   $("slateMeta").innerHTML = `<span class="label">Week ${n}${po ? ` · Playoffs ${esc(po.round)}` : ''}</span>` +
-    (tbd ? `<span class="pill up">Matchups TBD</span>` : done ? `<span class="pill final">Final</span>` : started ? `<span class="pill up">In progress</span>` : `<span class="pill up">Upcoming</span>`);
+    (po && !regDone ? `<span class="pill up">Projected</span>` : done ? `<span class="pill final">Final</span>` : started ? `<span class="pill up">In progress</span>` : `<span class="pill up">Upcoming</span>`);
   const side = (t, win, sc) => {
     const cls = win ? (win === t ? "won" : "lost") : "";
     return `<div class="side ${cls}"><span class="nm">${esc(t)}</span>${rec[t]?`<span class="rc">${recStr(t)}</span>`:''}${sc!=null?`<span class="sc">${(+sc).toFixed(1)}</span>`:''}</div>`;
   };
-  $("games").innerHTML = tbd
-    ? `<div class="game tbd">${side("TBD")}<hr>${side("TBD")}</div>`
+  $("games").innerHTML = po
+    ? pg.map(g => brCard(g)).join('') + (n === 15 ? [dA, dB].map(byeCard).join('') : '')
     : wk.games.map(([a,b,win,sa,sb]) => `<div class="game">${side(a,win,sa)}<hr>${side(b,win,sb)}</div>`).join('');
   const bo = wk.bonus;
-  $("bonus").innerHTML = (tbd ? `<p class="note">${esc(po.round)} matchups will be set when the regular season ends. The top 3 in each division qualify.</p>` : '') +
+  $("bonus").innerHTML = (po && !regDone ? `<p class="note">Projected from current standings. Matchups lock when Week 14 is final.</p>` : '') +
     (bo ? `<div class="bonus"><span class="amt">$${bo.prize}</span><div><p><b>Bonus week:</b> ${esc(bo.title)}</p>
     <p class="who">${bo.winner ? `Won by <b>${esc(bo.winner)}</b>${bo.note?` · ${esc(bo.note)}`:''}` : 'Up for grabs this week'}</p></div></div>` : '');
 }
