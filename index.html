@@ -106,6 +106,9 @@ td.rec{font-family:var(--f-display);font-weight:800;font-size:1.25rem}
 .side .sd{font-family:var(--f-label);font-weight:700;color:var(--dc,var(--muted));width:1.6em;flex:none}
 .side.ph .nm{color:var(--muted);font-weight:500}
 .bk.bye .nm::after{content:"Bye";margin-left:8px;font-family:var(--f-label);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dc);border:1px solid var(--dc);padding:0 6px;border-radius:4px;vertical-align:2px}
+.bk.now{box-shadow:0 0 0 2px var(--dc),0 6px 18px rgba(16,26,43,.12)}
+.nowpill{font-weight:700;color:var(--surface);background:var(--dc);border-radius:99px;padding:1px 7px;margin-left:4px;letter-spacing:.05em}
+#bracket .sec-head h2{font-size:2.5rem}
 .champ{margin:6px 14px 4px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--f-display);font-weight:800;font-size:1.25rem;text-transform:uppercase}
 .c1{grid-column:1}.c2{grid-column:2}.c3{grid-column:3;grid-row:2 / span 2}.r2{grid-row:2}.r3{grid-row:3}
 @media (max-width:720px){
@@ -192,23 +195,24 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
 
 <nav class="jump" aria-label="Sections">
   <div class="wrap">
-    <a href="#standings">Standings</a><a href="#bracket">Playoffs</a><a href="#points">Total Points</a><a href="#schedule">Schedule</a><a href="#payouts">Payouts</a><a href="#keepers">Keepers</a>
+    <a href="#bracket">Playoffs</a><a href="#standings">Standings</a><a href="#points">Total Points</a><a href="#schedule">Schedule</a><a href="#payouts">Payouts</a><a href="#keepers">Keepers</a>
   </div>
 </nav>
 
 <main>
   <div class="wrap">
+    <section id="bracket">
+      <div class="sec-head"><h2>Playoffs</h2><span class="label" id="brStatus"></span></div>
+      <div class="bracket" id="brGrid"></div>
+      <p class="note" id="brNote"></p>
+    </section>
+
     <section id="standings">
       <div class="sec-head"><h2>Standings</h2><span class="label" id="updated"></span></div>
       <div class="divs" id="divs"></div>
       <p class="note">Top 3 in each division make the playoffs, and 1st place gets a Round 1 bye. Squares show results from Week 1 onward.</p>
     </section>
 
-    <section id="bracket">
-      <div class="sec-head"><h2>Playoff Bracket</h2><span class="label" id="brStatus"></span></div>
-      <div class="bracket" id="brGrid"></div>
-      <p class="note" id="brNote"></p>
-    </section>
 
     <section id="points">
       <div class="sec-head"><h2>Total Points</h2><span class="label" id="ptsAsOf"></span></div>
@@ -249,11 +253,11 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
    ===================================================================== */
 const LEAGUE = {
   season: 2026,
-  updated: "Dec 8, 2026",
+  updated: "Dec 15, 2026",
   // Season total points (from the league app) — update weekly
   totalPoints: {
-    "UB":2417.93,"Witness GOATness":2312.76,"Wack Pack":2271.13,"Jeff's Team":2262.42,"Coiffed Master":2207.64,
-    "CubHater":2206.91,"Let's Ride":2204.35,"Motley Crew":2199.90,"Jerry's Kidz":1973.30,"One Tua":1865.50
+    "UB":2607.88,"Witness GOATness":2514.35,"Jeff's Team":2454.36,"Wack Pack":2442.84,"Coiffed Master":2424.35,
+    "CubHater":2368.21,"Let's Ride":2357.30,"Motley Crew":2351.07,"Jerry's Kidz":2108.77,"One Tua":2024.65
   },
   divisions: {
     "Muthas": ["Jeff's Team","Wack Pack","Witness GOATness","Jerry's Kidz","Motley Crew"],
@@ -275,7 +279,7 @@ const LEAGUE = {
     { week:11, bonus:{ title:"Most Kicker Points", prize:50, winner:"Jerry's Kidz", note:"Tyler Bass, 18.50 pts" }, games:[["CubHater","One Tua","CubHater",153.46,147.08],["Let's Ride","Jerry's Kidz","Let's Ride",123.46,117.43],["Witness GOATness","Jeff's Team","Witness GOATness",224.25,182.03],["Coiffed Master","Motley Crew","Coiffed Master",201.42,126.82],["Wack Pack","UB","UB",164.40,186.07]] },
     { week:12, games:[["Jeff's Team","Motley Crew","Jeff's Team",189.11,161.71],["Wack Pack","Jerry's Kidz","Jerry's Kidz",176.08,257.82],["CubHater","Let's Ride","CubHater",173.48,162.85],["One Tua","Coiffed Master","Coiffed Master",112.44,186.16],["Witness GOATness","UB","Witness GOATness",174.88,166.45]] },
     { week:13, games:[["Witness GOATness","Motley Crew","Witness GOATness",191.16,170.52],["Jeff's Team","Wack Pack","Jeff's Team",179.70,113.82],["CubHater","UB","UB",139.98,204.88],["One Tua","Let's Ride","Let's Ride",159.65,174.96],["Jerry's Kidz","Coiffed Master","Jerry's Kidz",145.47,118.93]] },
-    { week:14, games:[["Witness GOATness","Jeff's Team"],["Jerry's Kidz","Motley Crew"],["Let's Ride","Coiffed Master"],["UB","One Tua"],["CubHater","Wack Pack"]] }
+    { week:14, games:[["Witness GOATness","Jeff's Team","Witness GOATness",201.59,191.94],["Jerry's Kidz","Motley Crew","Motley Crew",135.47,151.17],["Let's Ride","Coiffed Master","Coiffed Master",152.95,216.71],["UB","One Tua","UB",189.95,159.15],["CubHater","Wack Pack","Wack Pack",161.30,171.71]] }
   ],
   // Playoffs: matchups fill in from the standings. Add results as
   // ["Team A","Team B","Winner",scoreA,scoreB] in that week's games.
@@ -318,7 +322,7 @@ const hasScores = false;
 const recStr = t => `${rec[t].w}-${rec[t].l}`;
 
 // current week = first week with an undecided game
-const cur = (LEAGUE.weeks.find(w => w.games.some(g => !g[2])) || LEAGUE.weeks[LEAGUE.weeks.length-1]).week;
+let cur = (LEAGUE.weeks.find(w => w.games.some(g => !g[2])) || LEAGUE.weeks[LEAGUE.weeks.length-1]).week;
 $("updated").textContent = "Updated " + LEAGUE.updated;
 
 
@@ -394,10 +398,11 @@ function brCard(g, extra=""){
   const cls = g.div === "final" ? "final" : g.div.toLowerCase();
   const wk = {"Round 1":15,"Round 2":16,"Championship":17}[g.round];
   const tag = g.div === "final" ? `Championship <span>· Wk ${wk}</span>` : `${esc(g.div)} · ${g.round} <span>· Wk ${wk}</span>`;
-  return `<div class="bk ${cls}"><div class="tag">${tag}</div>${brSide(g.a, g, g.sa, g.phA)}<hr>${brSide(g.b, g, g.sb, g.phB)}${extra}</div>`;
+  return `<div class="bk ${cls}${g.round===liveRound?' now':''}"><div class="tag">${tag}${g.round===liveRound?' <b class="nowpill">This week</b>':''}</div>${brSide(g.a, g, g.sa, g.phA)}<hr>${brSide(g.b, g, g.sb, g.phB)}${extra}</div>`;
 }
 const byeCard = d => `<div class="bk ${d.toLowerCase()} bye"><div class="tag">${esc(d)} · Round 1 <span>· Wk 15</span></div>${brSide(BR[d].bye, {}, null)}</div>`;
 $("brStatus").textContent = regDone ? "Seeds set" : "Projected · seeds lock after Week 14";
+const liveRound = regDone ? ({15:"Round 1",16:"Round 2",17:"Championship"})[[15,16,17].find(w => roundGames[w].some(g => !g.win)) || 17] : null;
 $("brGrid").innerHTML =
   `<div class="br-h c1">Round 1<small>Wk 15</small></div><div class="br-h c2">Round 2<small>Wk 16</small></div><div class="br-h c3" style="grid-row:1">Championship<small>Wk 17</small></div>` +
   [dA, dB].map((d,i) => `<div class="stack c1 r${i+2}">${byeCard(d)}${brCard(BR[d].r1)}</div><div class="c2 r${i+2}">${brCard(BR[d].r2)}</div>`).join('') +
@@ -431,6 +436,11 @@ $("weeks").innerHTML = LEAGUE.weeks.map(w =>
   `<button type="button" id="wk${w.week}" data-w="${w.week}" class="${w.week===cur?'live':''}" aria-pressed="false">Wk ${w.week}</button>`).join('') +
   LEAGUE.playoffs.map(p => `<button type="button" id="wk${p.week}" data-w="${p.week}" class="po-btn" aria-pressed="false" title="Week ${p.week}">${esc(p.short)}</button>`).join('');
 $("weeks").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showWeek(+b.dataset.w); });
+if (regDone) {
+  cur = [15,16,17].find(w => roundGames[w].some(g => !g.win)) || 17;
+  document.getElementById("wk" + cur)?.classList.add("live");
+  document.getElementById("brStatus").textContent = `Week ${cur} · ${LEAGUE.playoffs.find(p => p.week === cur).round}`;
+}
 showWeek(cur);
 
 // payouts
