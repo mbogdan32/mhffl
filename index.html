@@ -262,7 +262,7 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
 
 <nav class="jump" aria-label="Sections">
   <div class="wrap">
-    <a href="#bracket">Playoffs</a><a href="#standings">Standings</a><a href="#points">Total Points</a><a href="#schedule">Schedule</a><a href="#payouts">Payouts</a><a href="#keepers">Keepers</a>
+    <a href="#bracket">Playoffs</a><a href="#points">Total Points</a><a href="#standings">Standings</a><a href="#schedule">Schedule</a><a href="#payouts">Payouts</a><a href="#keepers">Keepers</a>
   </div>
 </nav>
 
@@ -274,6 +274,12 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
       <p class="note" id="brNote"></p>
     </section>
 
+    <section id="points">
+      <div class="sec-head"><h2>Total Points</h2><span class="label" id="ptsAsOf"></span></div>
+      <div class="keepers pts"><table><thead><tr><th>Team</th><th>Total</th><th>Last wk</th><th class="hide-sm">Back</th></tr></thead><tbody id="ptsRows"></tbody></table></div>
+      <p class="note">Top three finish in the money: $700, $300 and $200.</p>
+    </section>
+
     <section id="standings">
       <div class="sec-head"><h2>Standings</h2><span class="label" id="updated"></span></div>
       <div class="divs" id="divs"></div>
@@ -281,11 +287,6 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
     </section>
 
 
-    <section id="points">
-      <div class="sec-head"><h2>Total Points</h2><span class="label" id="ptsAsOf"></span></div>
-      <div class="keepers pts"><table><thead><tr><th>Team</th><th>Total</th><th>Last wk</th><th class="hide-sm">Back</th></tr></thead><tbody id="ptsRows"></tbody></table></div>
-      <p class="note">Top three finish in the money: $700, $300 and $200.</p>
-    </section>
 
     <section id="schedule">
       <div class="sec-head"><h2>Head-to-Head</h2><span class="label">Pick a week</span></div>
