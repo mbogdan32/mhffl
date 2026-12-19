@@ -232,6 +232,10 @@ td.rec{font-family:var(--f-display);font-weight:800;font-size:1.25rem}
 .pts td.tot{font-family:var(--f-display);font-weight:800;font-size:1.2rem}
 .pts tr.paid td{background:var(--win-soft)}
 .pts .prize{font-family:var(--f-label);font-weight:700;font-size:.72rem;letter-spacing:.06em;color:var(--win);background:var(--surface);border:1px solid var(--win);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.pts tr.rest td{padding-block:4px;font-size:13px;color:var(--muted);font-weight:400}
+.pts tr.rest td.team{font-weight:500}
+.pts tr.rest td.tot{font:600 13px var(--f-body)}
+.pts tr.rest.first td{border-top:2px solid var(--line)}
 .pts .hot{color:var(--accent-ink);font-weight:600}
 .keepers td.rd{font-family:var(--f-display);font-weight:800;font-size:1.15rem}
 .keepers td.pl{white-space:normal}
@@ -425,7 +429,7 @@ $("divs").innerHTML = Object.entries(LEAGUE.divisions).map(([name, teams]) => {
   const order = Object.keys(tp).sort((a,b) => tp[b]-tp[a]);
   const prizes = LEAGUE.payouts.pools[0].places;
   $("ptsAsOf").textContent = "As of " + LEAGUE.updated;
-  $("ptsRows").innerHTML = order.map((t,i) => `<tr class="${i<prizes.length?'paid':''}">
+  $("ptsRows").innerHTML = order.map((t,i) => `<tr class="${i<prizes.length?'paid':''}${i>=5?' rest':''}${i===5?' first':''}">
     <td class="team"><span class="seed">${i+1}</span>${esc(t)}${i<prizes.length?`<span class="prize">$${prizes[i]}</span>`:''}${LEAGUE.owners?.[t]?`<span class="own">${esc(LEAGUE.owners[t])}</span>`:''}</td>
     <td class="tot">${tp[t].toFixed(2)}</td>
     <td class="num ${last[t]===hi?'hot':''}">${last[t]!=null?last[t].toFixed(2):'–'}</td>
