@@ -109,6 +109,49 @@ td.rec{font-family:var(--f-display);font-weight:800;font-size:1.25rem}
 .bk.now{box-shadow:0 0 0 2px var(--dc),0 6px 18px rgba(16,26,43,.12)}
 .nowpill{font-weight:700;color:var(--surface);background:var(--dc);border-radius:99px;padding:1px 7px;margin-left:4px;letter-spacing:.05em}
 #bracket .sec-head h2{font-size:2.5rem}
+.mm-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 14px 18px}
+.mm{display:flex;align-items:stretch}
+.mm .half{--dc:var(--blue);display:flex;flex:2;min-width:0}
+.mm .half.humpas{--dc:var(--red);flex-direction:row-reverse}
+.mm .half.humpas .cn{transform:scaleX(-1)}
+.mm .col{display:flex;flex-direction:column;flex:1;min-width:0}
+.mm .cn{flex:0 0 22px}
+.mm .fin{--dc:var(--ink);flex:1.1}
+.mm .ch{height:30px;font-family:var(--f-label);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.78rem;color:var(--dc);text-align:center;white-space:nowrap}
+.mm .cb{flex:1;display:flex;flex-direction:column;position:relative}
+.mm .slot{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:8px}
+.brk{position:absolute;top:25%;bottom:25%;left:0;width:11px;border:2px solid var(--dc);border-left:0;border-radius:0 6px 6px 0;opacity:.6}
+.brk::after{content:"";position:absolute;top:calc(50% - 1px);left:9px;width:13px;border-top:2px solid var(--dc)}
+.flat{position:absolute;top:calc(50% - 1px);left:0;right:0;border-top:2px solid var(--dc);opacity:.6}
+.mb{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mb.now{border-color:var(--dc);box-shadow:0 0 0 1px var(--dc)}
+.mb.final{border:2px solid var(--ink)}
+.tm{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:.93rem;line-height:1.2}
+.tm + .tm{border-top:1px solid var(--line)}
+.tm .sd{font-family:var(--f-label);font-weight:700;color:var(--dc);width:1em;flex:none;text-align:center}
+.tm .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:break-word}
+.tm .sc{flex:none;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tm.w .sc{color:var(--ink);font-weight:700}
+.tm.l .nm{color:var(--muted);font-weight:500;text-decoration:line-through;text-decoration-thickness:1px}
+.tm.ph .nm{color:var(--muted);font-weight:500;font-style:italic}
+.byetag{font-family:var(--f-label);font-weight:600;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dc);padding:0 10px 8px 28px}
+.mm .wk{text-align:center;font-family:var(--f-display);font-weight:900;font-size:1.6rem;text-transform:uppercase;line-height:1;margin-bottom:8px}
+.mm .champ{margin:0;padding:8px 10px;border-top:2px solid var(--ink);font-size:1.05rem;text-align:center}
+@media (max-width:900px){
+  .mm{flex-direction:column;gap:12px}
+  .mm .half.humpas{flex-direction:row}
+  .mm .half.humpas .cn{transform:none}
+  .mm .tofin{display:none}
+  .mm-wrap{padding:12px 8px 14px}
+  .mm .cn{flex-basis:16px}
+  .brk{width:8px}.brk::after{left:6px;width:10px}
+  .tm{padding:8px 7px;gap:6px;font-size:.86rem}
+  .tm .rec{display:none}
+  .byetag{padding-left:20px;font-size:.66rem}
+  .mm .ch{font-size:.7rem;letter-spacing:.05em}
+  .mm .fin{order:0}
+  .mm .fin .slot{max-width:340px;width:100%;margin-inline:auto}
+}
 .champ{margin:6px 14px 4px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--f-display);font-weight:800;font-size:1.25rem;text-transform:uppercase}
 .c1{grid-column:1}.c2{grid-column:2}.c3{grid-column:3;grid-row:2 / span 2}.r2{grid-row:2}.r3{grid-row:3}
 @media (max-width:720px){
@@ -203,7 +246,7 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
   <div class="wrap">
     <section id="bracket">
       <div class="sec-head"><h2>Playoffs</h2><span class="label" id="brStatus"></span></div>
-      <div class="bracket" id="brGrid"></div>
+      <div class="mm-wrap"><div class="mm" id="brGrid"></div></div>
       <p class="note" id="brNote"></p>
     </section>
 
@@ -403,11 +446,26 @@ function brCard(g, extra=""){
 const byeCard = d => `<div class="bk ${d.toLowerCase()} bye"><div class="tag">${esc(d)} · Round 1 <span>· Wk 15</span></div>${brSide(BR[d].bye, {}, null)}</div>`;
 $("brStatus").textContent = regDone ? "Seeds set" : "Projected · seeds lock after Week 14";
 const liveRound = regDone ? ({15:"Round 1",16:"Round 2",17:"Championship"})[[15,16,17].find(w => roundGames[w].some(g => !g.win)) || 17] : null;
-$("brGrid").innerHTML =
-  `<div class="br-h c1">Round 1<small>Wk 15</small></div><div class="br-h c2">Round 2<small>Wk 16</small></div><div class="br-h c3" style="grid-row:1">Championship<small>Wk 17</small></div>` +
-  [dA, dB].map((d,i) => `<div class="stack c1 r${i+2}">${byeCard(d)}${brCard(BR[d].r1)}</div><div class="c2 r${i+2}">${brCard(BR[d].r2)}</div>`).join('') +
-  `<div class="c3">${brCard(fin, fin.win ? `<div class="champ">${esc(fin.win)} wins it all</div>` : '')}</div>`;
-$("brNote").textContent = "1st place in each division gets a bye. #2 plays #3 in Round 1, the winner plays #1 in Round 2, and the two division champions meet in the Championship.";
+{
+  const tm = (t, g, sc, ph) => t
+    ? `<div class="tm ${g.win ? (g.win===t ? 'w' : 'l') : ''}"><span class="sd">${seedOf[t]}</span><span class="nm">${esc(t)}</span><span class="sc${sc!=null ? '' : ' rec'}">${sc!=null ? (+sc).toFixed(1) : recStr(t)}</span></div>`
+    : `<div class="tm ph"><span class="sd"></span><span class="nm">${esc(ph || 'TBD')}</span><span class="sc"></span></div>`;
+  const box = (g, cls='', extra='') => `<div class="mb ${cls}${g.round===liveRound ? ' now' : ''}">${tm(g.a, g, g.sa, g.phA)}${tm(g.b, g, g.sb, g.phB)}${extra}</div>`;
+  const now = r => r === liveRound ? ' <b class="nowpill">Now</b>' : '';
+  const half = d => `<div class="half ${d.toLowerCase()}">
+    <div class="col"><div class="ch">${esc(d)} · Rd 1${now("Round 1")}</div><div class="cb">
+      <div class="slot"><div class="mb bye">${tm(BR[d].bye, {}, null)}<div class="byetag">Bye to Round 2</div></div></div>
+      <div class="slot">${box(BR[d].r1)}</div></div></div>
+    <div class="col cn"><div class="ch"></div><div class="cb"><i class="brk"></i></div></div>
+    <div class="col"><div class="ch">${esc(d)} · Rd 2${now("Round 2")}</div><div class="cb"><div class="slot">${box({ ...BR[d].r2, phB:"Round 1 winner" })}</div></div></div>
+    <div class="col cn tofin"><div class="ch"></div><div class="cb"><i class="flat"></i></div></div>
+  </div>`;
+  $("brGrid").innerHTML = half(dA) +
+    `<div class="col fin"><div class="ch">Championship${now("Championship")}</div><div class="cb"><div class="slot">
+      <div class="wk">Week 17</div>${box({ ...fin, phA:`${dA} champ`, phB:`${dB} champ` }, 'final', fin.win ? `<div class="champ">Champion: ${esc(fin.win)}</div>` : '')}
+    </div></div></div>` + half(dB);
+}
+$("brNote").textContent = "Round 1 is Week 15, Round 2 is Week 16 and the Championship is Week 17. The #1 seed in each division gets a bye straight to Round 2.";
 
 // schedule
 function showWeek(n){
