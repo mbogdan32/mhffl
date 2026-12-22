@@ -325,11 +325,11 @@ footer b{color:var(--band-fg);font-family:var(--f-display);font-size:1.3rem;lett
    ===================================================================== */
 const LEAGUE = {
   season: 2026,
-  updated: "Dec 15, 2026",
+  updated: "Dec 22, 2026",
   // Season total points (from the league app) — update weekly
   totalPoints: {
-    "UB":2607.88,"Witness GOATness":2514.35,"Jeff's Team":2454.36,"Wack Pack":2442.84,"Coiffed Master":2424.35,
-    "CubHater":2368.21,"Let's Ride":2357.30,"Motley Crew":2351.07,"Jerry's Kidz":2108.77,"One Tua":2024.65
+    "UB":2815.94,"Witness GOATness":2680.29,"Jeff's Team":2657.70,"Coiffed Master":2636.16,"CubHater":2563.94,
+    "Motley Crew":2560.28,"Wack Pack":2531.64,"Let's Ride":2527.12,"Jerry's Kidz":2257.90,"One Tua":2182.53
   },
   divisions: {
     "Muthas": ["Jeff's Team","Wack Pack","Witness GOATness","Jerry's Kidz","Motley Crew"],
@@ -356,10 +356,15 @@ const LEAGUE = {
   // Playoffs: matchups fill in from the standings. Add results as
   // ["Team A","Team B","Winner",scoreA,scoreB] in that week's games.
   playoffs: [
-    { week:15, round:"Round 1", short:"Rd 1", bonus:{ title:"Most TDs (Starters Only)", prize:50, winner:null }, games:[] },
+    { week:15, round:"Round 1", short:"Rd 1", bonus:{ title:"Most TDs (Starters Only)", prize:50, winner:null }, games:[["Jeff's Team","Wack Pack","Jeff's Team",203.34,88.80],["Coiffed Master","CubHater","Coiffed Master",211.81,195.73]] },
     { week:16, round:"Round 2", short:"Rd 2", games:[] },
     { week:17, round:"Championship", short:"Final", games:[] }
   ],
+  // Playoff weeks: every team's score (all 10 keep scoring for Total Points)
+  weekPts: {
+    15: {"UB":208.06,"Witness GOATness":165.94,"Jeff's Team":203.34,"Coiffed Master":211.81,"CubHater":195.73,
+         "Motley Crew":209.21,"Wack Pack":88.80,"Let's Ride":169.82,"Jerry's Kidz":149.13,"One Tua":157.88}
+  },
   payouts: {
     entry: 200,
     bonusWeeks: { count:4, prize:50 },
@@ -425,6 +430,8 @@ $("divs").innerHTML = Object.entries(LEAGUE.divisions).map(([name, teams]) => {
   const scored = LEAGUE.weeks.filter(w => w.games.every(g => g[3] != null));
   const lw = scored[scored.length-1], last = {};
   if (lw) lw.games.forEach(([a,b,,sa,sb]) => { last[a] = +sa; last[b] = +sb; });
+  const wp = LEAGUE.weekPts || {}, lastPo = Math.max(0, ...Object.keys(wp).map(Number));
+  if (lastPo) Object.assign(last, wp[lastPo]);
   const hi = Math.max(...Object.values(last));
   const order = Object.keys(tp).sort((a,b) => tp[b]-tp[a]);
   const prizes = LEAGUE.payouts.pools[0].places;
